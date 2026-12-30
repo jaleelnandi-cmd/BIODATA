@@ -1,3 +1,4 @@
+import { checkDemoAccess } from "./lib/demoGate";
 import { useEffect, useMemo, useState } from 'react';
 import { LayoutGrid, Eye, Pencil, Upload, FileText, Download, Printer, Share2, FolderOpen, Plus, RotateCcw, Sparkles, Check, X, Trash2, ChevronRight, Languages, Zap, ShieldCheck, Smartphone } from 'lucide-react';
 import { TEMPLATES, getTemplate, defaultData, blankResume, remapForTemplate, pruneEmpty, type ResumeData, type TemplateDef } from './core';
