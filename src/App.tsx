@@ -1,4 +1,3 @@
-import { checkDemoAccess } from "./lib/demoGate";
 import { useEffect, useMemo, useState } from 'react';
 import { LayoutGrid, Eye, Pencil, Upload, FileText, Download, Printer, Share2, FolderOpen, Plus, RotateCcw, Sparkles, Check, X, Trash2, ChevronRight, Languages, Zap, ShieldCheck, Smartphone } from 'lucide-react';
 import { TEMPLATES, getTemplate, defaultData, blankResume, remapForTemplate, pruneEmpty, type ResumeData, type TemplateDef } from './core';
@@ -11,38 +10,6 @@ import { autosaveCurrent, loadCurrent, listDrafts, deleteDraft, saveDraft, listC
 import type { ParseResult } from './lib/parser';
 
 export default function App() {
-  const [demoState, setDemoState] = useState<"checking" | "allowed" | "expired">("checking");
-  useEffect(() => {
-    let active = true;
-    checkDemoAccess().then((res) => {
-      if (!active) return;
-      setDemoState(res.allowed ? "allowed" : "expired");
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  if (demoState === "checking") {
-    return (
-      <main className="min-h-screen flex items-center justify-center bg-neutral-950 text-neutral-100 p-6">
-        <p className="text-sm text-neutral-300">Checking demo access...</p>
-      </main>
-    );
-  }
-
-  if (demoState === "expired") {
-    return (
-      <main className="min-h-screen flex items-center justify-center bg-neutral-950 text-neutral-100 p-6 text-center">
-        <div className="max-w-md space-y-3 border border-amber-500/30 rounded-2xl p-6 bg-neutral-900">
-          <h1 className="text-xl font-semibold text-amber-400">Demo Access Expired</h1>
-          <p className="text-sm text-neutral-300">
-            ഈ ട്രയൽ ലിങ്കിന്റെ കാലാവധി അവസാനിച്ചു. പുതിയ ആക്സസ്സിനായി STARTECH-നെ ബന്ധപ്പെടുക.
-          </p>
-        </div>
-      </main>
-    );
-  }
 
   const [templateId, setTemplateId] = useState('classic-biodata');
   const [data, setData] = useState<ResumeData>(() => defaultData());
