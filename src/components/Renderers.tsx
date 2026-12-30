@@ -394,8 +394,10 @@ export function ATSCV({ d }: { d: ResumeData }) {
         <><ATS title="Education" />
         {edu.map((e, i) => <p key={i} className="mb-1 text-[11.5px]"><b>{e.course || e.institution}</b>{has(e.course) && has(e.institution) ? `, ${e.institution}` : ''}{has(e.board) ? `, ${e.board}` : ''}{has(e.year) ? ` — ${e.year}` : ''}{has(e.percentage) ? ` (${e.percentage})` : ''}</p>)}</>
       )}
+      {has(d.hobbies) && !hasExtraDetails(d) && (<><ATS title="Hobbies & Interests" /><p className="text-[11.5px] text-slate-700">{d.hobbies}</p></>)}
       {certs.length > 0 && (<><ATS title="Certifications" />{certs.map((c, i) => <p key={i} className="mb-1 text-[11.5px]">- {[c.name, c.issuer].filter(v => has(v)).join(', ')}{has(c.year) ? ` (${c.year})` : ''}</p>)}</>)}
       {(has(d.phone) || has(d.email) || has(joinAddr(d.address, d.city, d.state, d.pin))) && (
+{has(d.declaration) && (<><ATS title="Declaration" /><p className="text-[11px] leading-relaxed text-slate-600">{d.declaration}</p></>)}
         <><ATS title="Contact" />
         <p className="text-[11.5px] leading-[1.7]">
           {has(d.phone) && <>Phone: {d.phone}<br /></>}
