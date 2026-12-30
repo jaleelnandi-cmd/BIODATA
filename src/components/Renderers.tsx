@@ -369,6 +369,7 @@ export function MinimalBioData({ d }: { d: ResumeData }) {
 /* ═══════════ 7 · ATS CV (parser-safe, single column) ═══════════ */
 export function ATSCV({ d }: { d: ResumeData }) {
   const edu = eduRows(d);
+  const declText = (d.declaration || '').trim() || 'I hereby declare that all the information furnished above is true and correct to the best of my knowledge and belief.';
   const exp = expRows(d);
   const certs = certRows(d);
   const summary = has(d.summary) ? d.summary : (has(d.objective) ? d.objective : '');
@@ -377,7 +378,7 @@ export function ATSCV({ d }: { d: ResumeData }) {
     <div className="bg-white px-10 py-8 text-black" style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}>
       {has(d.fullName) && <h1 className="text-[26px] font-bold leading-tight">{d.fullName}</h1>}
       {has(d.title) && <p className="mt-[2px] text-[14px] font-bold text-neutral-700">{d.title}</p>}
-      {contactBits.length > 0 && <p className="mt-2 border-b-2 border-black pb-3 text-[11.5px] leading-relaxed">{contactBits.join(' | ')}</p>}
+      {contactBits.length > 0 && <div className="mt-2 space-y-0.5 border-b-2 border-black pb-3 text-[11.5px] leading-snug">{contactBits.map((item, i) => <p key={i}>{item}</p>)}</div>}
       {has(summary) && (<><ATS title="Professional Summary" /><p className="text-[11.5px] leading-[1.65]">{summary}</p></>)}
       {has(d.skills) && (<><ATS title="Skills" /><p className="text-[11.5px] leading-[1.65]">{d.skills}</p></>)}
       {has(d.erpSkills) && <p className="mt-1 text-[11.5px] leading-[1.65]"><b>Tools:</b> {d.erpSkills}</p>}
@@ -404,6 +405,8 @@ export function ATSCV({ d }: { d: ResumeData }) {
           {has(joinAddr(d.address, d.city, d.state, d.pin)) && <>Address: {joinAddr(d.address, d.city, d.state, d.pin)}</>}
         </p></>
       )}
+      <ATS title="Declaration" />
+      <p className="mt-1 text-[11px] leading-relaxed text-slate-700">{declText}</p>
     </div>
   );
 }

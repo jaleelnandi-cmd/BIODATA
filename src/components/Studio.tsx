@@ -7,6 +7,7 @@ import { extractFilePayload, remapTextToResume, mergeParsed, remapCertificate, o
 import { exportDocx, exportPdf, printNow, shareWhatsApp } from '../lib/exporters';
 import { saveDraft } from '../lib/store';
 
+
 /* ═════════ PHOTO FIELD with crop/fit preview ═════════ */
 export function PhotoField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [orig, setOrig] = useState<string>(value || '');

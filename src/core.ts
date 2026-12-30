@@ -254,7 +254,7 @@ export const blankResume = (): ResumeData => ({
   fullName: '', fatherName: '', motherName: '',
   dob: '', age: '', gender: '', maritalStatus: '',
   nationality: '', religion: '', caste: '', bloodGroup: '',
-  languages: '', motherTongue: '',
+  languages: 'Malayalam, English', motherTongue: '',
   address: '', city: '', state: '', pin: '', country: '',
   phone: '', altPhone: '', email: '', whatsapp: '',
   objective: 'To secure a challenging position where I can utilize my skills, adapt quickly to new roles, and contribute effectively to the growth of the organization.', summary: '',
