@@ -257,14 +257,14 @@ export const blankResume = (): ResumeData => ({
   languages: '', motherTongue: '',
   address: '', city: '', state: '', pin: '', country: '',
   phone: '', altPhone: '', email: '', whatsapp: '',
-  objective: '', summary: '',
+  objective: 'To secure a challenging position where I can utilize my skills, adapt quickly to new roles, and contribute effectively to the growth of the organization.', summary: '',
   education: [], experience: [],
   skills: '', erpSkills: '',
   projects: [], achievements: '',
   certifications: [], references: [],
   passportNo: '', passportExpiry: '', visaStatus: '', drivingLicense: '', availability: '',
-  hobbies: '', strengths: '',
-  declaration: '', place: '', date: '', signatureName: '',
+  hobbies: 'Music, Traveling, Reading, Sports', strengths: 'Hardworking, Punctual, Quick learner, Team player, Adaptable',
+  declaration: 'I hereby declare that all the information furnished above is true and correct to the best of my knowledge and belief.', place: '', date: '', signatureName: '',
   title: '',
 });
 
