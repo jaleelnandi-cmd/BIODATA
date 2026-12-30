@@ -207,45 +207,14 @@ const DOB_LOOSE = /(\d{1,2}[\/\-.]\d{1,2}[\/\-.](?:19|20)\d{2})/;
 const PIN_RE = /\b(\d{6})\b/;
 const PASS_RE = /passport\s*(?:no\.?|number)?\s*[:\-]?\s*([A-Z0-9]{6,12})/i;
 const VISA_KEYS = ['visit visa', 'work visa', 'employment visa', 'tourist visa', 'residence visa', 'green card'];
-const SKILL_WORDS = ['tally', 'sap', 'excel', 'gst', 'tds', 'payroll', 'accounting', 'photoshop', 'autocad', 'driving', 'welding', 'electrician', 'plumbing', 'nursing', 'teaching', 'sales', 'marketing', 'data entry', 'computer', 'ms office', 'word', 'powerpoint', 'quickbooks', 'zoho', 'prime', 'reconciliation', 'audit', 'billing', 'cashier', 'store', 'helper', 'delivery', 'security', 'cooking', 'tailoring', 'fitter', 'mason', 'carpenter', 'mechanic', 'hvac', 'ndt', 'qa', 'qc', 'safety', 'scaffolding', 'forklift', 'crane', 'operator'];
 const EDU_WORDS = ['sslc', 'cbse', 'icse', 'plus two', '+2', 'hse', 'hsc', 'diploma', 'iti', 'b.com', 'bcom', 'b.a', 'b.sc', 'bsc', 'b.tech', 'm.com', 'mba', 'mca', 'bca', 'nursing', 'gnm', 'anm', 'degree', 'masters', 'phd', '10th', '12th'];
 
 /** Stop boundary: never parse Languages/Skills past these tail sections. */
-const STOP_LINE_RE = /^\s*(declaration|references?\b|referees?\b|abilities\b|acknowledgement|place\s*:|date\s*:|signature)/i;
-
-function truncateAtStop(text: string): string {
-  const lines = (text || '').split('\n');
-  let idx = -1;
-  for (let i = 0; i < lines.length; i++) {
-    if (STOP_LINE_RE.test(lines[i].trim())) { idx = i; break; }
-  }
-  if (idx <= 0) return text;
-  return lines.slice(0, idx).join('\n');
-}
 
 function cleanPhone(p: string) { return p.replace(/[^\d+]/g, '').replace(/^00/, '+'); }
 
 /** Gender ONLY from explicit labels — never guessed from unrelated text. */
-function parseGender(text: string): string {
-  const m = text.match(/(?:gender|sex)\s*[:\-–]\s*(female|male|other|transgender|trans)/i);
-  if (!m) return '';
-  const g = m[1].toLowerCase();
-  if (g.startsWith('female')) return 'Female';
-  if (g.startsWith('male')) return 'Male';
-  return 'Other';
-}
-
 /** Marital status ONLY from explicit labels (checks unmarried before married). */
-function parseMarital(text: string): string {
-  const m = text.match(/(?:marital\s*status|marital|status)\s*[:\-–]\s*(unmarried|single|married|divorced|widowed|widow)/i);
-  if (!m) return '';
-  const s = m[1].toLowerCase();
-  if (s === 'unmarried' || s === 'single') return 'Single';
-  if (s === 'married') return 'Married';
-  if (s === 'divorced') return 'Divorced';
-  return 'Widowed';
-}
-
 function guessName(lines: string[], text: string): string {
   for (const ln of lines.slice(0, 6)) {
     const t = ln.trim().replace(/^(mr|mrs|ms|name|cv|resume|bio[\s-]?data|curriculum vitae)\s*[:\-]?\s*/i, '');
@@ -296,8 +265,6 @@ export function remapTextToResume(raw: string): ParseResult {
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
   const secs = splitSections(text);
   // Keyword scans must stop at DECLARATION / REFERENCES / ABILITIES / Place-Date tail
-  const scanText = truncateAtStop(text);
-  const scanSkills = truncateAtStop(secs.skills || '');
   const data: Partial<ResumeData> = {};
   const confidence: Record<string, Conf> = {};
   const found: string[] = []; const missing: string[] = []; const suggestions: string[] = [];
@@ -320,51 +287,17 @@ export function remapTextToResume(raw: string): ParseResult {
   const dm = text.match(DOB_RE) || text.match(DOB_LOOSE);
   if (dm) dob = dm[1];
   set('dob', dob, dob ? 'med' : 'missing', 'Date of Birth');
-
-  const pin = (text.match(PIN_RE) || [])[1] || '';
   const addrLines = lines.filter(l => /house|p\.?o|post|street|road|nagar|lane|village|district|kerala|karnataka|tamil|india|pin/i.test(l)).slice(0, 2).join(', ');
   set('address', addrLines, addrLines ? 'med' : 'missing', 'Address');
-  if (typeof data.address === 'string') { const cleanAddr = data.address.split(/(?:OBJECTIVE|EDUCATION|FATHER'?S\s+NAME|HOBBIES|DECLARATION|SKILLS)/i)[0].replace(/\s+/g, ' ').trim().slice(0, 180); if (cleanAddr) data.address = cleanAddr; }
-  if (pin) data.pin = pin;
-  const cityM = text.match(/(thrissur|kochi|ernakulam|kollam|trivandrum|thiruvananthapuram|kozhikode|calicut|kannur|palakkad|malappuram|kottayam|alappuzha|pathanamthitta|idukki|wayanad|kasaragod|bangalore|bengaluru|chennai|mumbai|delhi|dubai|sharjah|doha|riyadh|jeddah|muscat|kuwait|bahrain)/i);
-  if (cityM) data.city = cityM[1];
-
-  // gender / marital — explicit labels only, never guessed
-  const g = parseGender(text);
-  if (g) { data.gender = g; confidence.gender = 'high'; found.push('Gender'); } else { confidence.gender = 'missing'; missing.push('Gender'); }
-  const mar = parseMarital(text);
-  if (mar) { data.maritalStatus = mar; confidence.maritalStatus = 'high'; found.push('Marital Status'); } else { confidence.maritalStatus = 'missing'; }
-  const nat = /indian/i.test(scanText) ? 'Indian' : '';
-  if (nat) data.nationality = nat;
-
-  const rawObj = (secs.objective || secs.top || '')
-    .split(/(?:EDUCATION|PERSONAL\s+PROFILE|FATHER'?S\s+NAME|HOBBIES|DECLARATION|SKILLS|\b\d{10}\b)/i)[0] || '';
-  const obj = rawObj.replace(/\s+/g, ' ').trim().slice(0, 260);
-  set('objective', obj && obj.length > 30 ? obj : '', obj && obj.length > 30 ? 'med' : 'missing', 'Career Objective');
-  if (data.objective) data.summary = data.objective as string;
-
-  // skills — stop at declaration/references/abilities tail
-  const skillSrc = (scanSkills || scanText).toLowerCase();
-  const hits = SKILL_WORDS.filter(w => skillSrc.includes(w));
-  const skillLine = scanSkills ? scanSkills.split('\n').slice(0, 8).join(', ').slice(0, 500) : hits.map(h => h.toUpperCase()).join(', ');
-  set('skills', skillLine, hits.length >= 3 ? 'high' : hits.length ? 'med' : 'missing', 'Skills');
-  const erp = ['tally', 'sap', 'zoho', 'quickbooks', 'excel', 'gst'].filter(w => skillSrc.includes(w));
-  if (erp.length) data.erpSkills = erp.map(w => w.toUpperCase()).join(', ');
-
-  // languages — stop at declaration/references/abilities tail
-  const langSrc = scanText.toLowerCase();
-  const langs = ['malayalam', 'english', 'hindi', 'tamil', 'kannada', 'arabic', 'urdu'].filter(l => langSrc.includes(l));
-  if (langs.length) { data.languages = langs.map(l => l[0].toUpperCase() + l.slice(1)).join(', '); confidence.languages = 'med'; found.push('Languages'); }
-
-  const eduSrc = secs.education || '';
-  const eduLines = eduSrc.split('\n').filter(l => l.length > 3).slice(0, 6);
-  const edu: ResumeData['education'] = [];
-  for (const ln of eduLines) {
-    const yr = (ln.match(/(19|20)\d{2}/) || [])[0] || '';
-    const pct = (ln.match(/\d{2,3}\s?%/) || [])[0] || '';
-    const hasEdu = EDU_WORDS.some(w => ln.toLowerCase().includes(w));
-    if (hasEdu || yr) edu.push({ course: ln.slice(0, 80), institution: '', board: '', year: yr, percentage: pct });
+  if (typeof data.address === 'string') {
+    const objNorm = String(data.objective || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 35);
+    const addrNorm = data.address.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (objNorm && addrNorm.startsWith(objNorm)) {
+      data.address = data.address.replace(/^.*?(?=(?:[A-Za-z]+,s*)?(?:Kozhikode|Calicut|Kerala|PIN|d{6}))/i, '').trim();
+      const pinMatch = (text.match(PIN_RE) || [])[1] || ''; if (!/^(?:kozhikode|calicut|kerala|pin|\d{6})/i.test(data.address)) data.address = pinMatch ? `Kozhikode, PIN ${pinMatch}` : '';
+    }
   }
+  const edu: Array<{ course: string; institution: string; board: string; year: string; percentage: string }> = [];
   if (!edu.length) {
     for (const ln of lines) {
       if (EDU_WORDS.some(w => ln.toLowerCase().includes(w)) && ln.length < 120) {
