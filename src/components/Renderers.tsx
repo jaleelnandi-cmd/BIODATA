@@ -11,6 +11,13 @@ const fmtDate = (d: string) => {
 };
 const joinAddr = (...parts: unknown[]) => parts.filter(p => !isEmptyVal(p)).join(', ');
 const eduRows = (d: ResumeData) => (d.education || []).filter(e => e && (has(e.course) || has(e.institution) || has(e.board) || has(e.year) || has(e.percentage)));
+const hasExtraDetails = (d: ResumeData) => {
+  const expCount = (d.experience || []).filter(e => e && (e.role || e.company)).length;
+  const projCount = (d.projects || []).filter(e => e && (e.title || e.desc)).length;
+  const certCount = (d.certifications || []).filter(e => e && (e.title || e.issuer)).length;
+  const hasPassport = Boolean((d.passportNo || d.visaStatus || '').trim());
+  return expCount >= 2 || projCount >= 2 || certCount >= 2 || (hasPassport && expCount >= 1);
+};
 const expRows = (d: ResumeData) => (d.experience || []).filter(e => e && (has(e.title) || has(e.company) || has(e.details)));
 const projRows = (d: ResumeData) => (d.projects || []).filter(p => p && (has(p.title) || has(p.desc)));
 const certRows = (d: ResumeData) => (d.certifications || []).filter(c => c && (has(c.name) || has(c.issuer) || has(c.year)));
@@ -71,7 +78,7 @@ export function ClassicBioData({ d }: { d: ResumeData }) {
           </table>
         </>
       )}
-      {has(d.hobbies) && (<><h2 className="mb-1 mt-6 border-b-2 border-teal-700 pb-1 text-[15px] font-extrabold uppercase tracking-wider text-teal-900">Hobbies</h2><p className="mt-2 text-[12.5px]">{d.hobbies}</p></>)}
+      {has(d.hobbies) && (<><h2 className="mb-1 mt-6 border-b-2 border-t break-before-pageeal-700 pb-1 text-[15px] font-extrabold uppercase tracking-wider text-teal-900">Hobbies</h2><p className="mt-2 text-[12.5px]">{d.hobbies}</p></>)}
       {showDecl && (
         <>
           <h2 className="mb-1 mt-6 border-b-2 border-teal-700 pb-1 text-[15px] font-extrabold uppercase tracking-wider text-teal-900">Declaration</h2>
