@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Noto Sans Malayalam", system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-ml: "Noto Sans Malayalam", "Inter", sans-serif;
+}
+
+html, body {
+  background: #eef2f1;
+  color: #0f172a;
+  font-family: "Inter", "Noto Sans Malayalam", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ml { font-family: "Noto Sans Malayalam", "Inter", sans-serif; }
+
+/* thin scrollbars */
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: #99b8b4; border-radius: 99px; }
+*::-webkit-scrollbar-thumb:hover { background: #0f766e; }
+
+/* A4 sheet */
+.a4-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  background: white;
+  box-shadow: 0 20px 60px -20px rgba(15, 118, 110, 0.35), 0 2px 8px rgba(0,0,0,0.08);
+}
+.a4-sheet-compact {
+  width: 100%;
+  background: white;
+}
+
+@media (max-width: 900px) {
+  .a4-sheet { width: 100%; min-height: auto; }
+}
+
+/* ---------- PRINT: clean A4 ---------- */
+#print-root { display: none; }
+@media print {
+  @page { size: A4; margin: 8mm 8mm 10mm 8mm; }
+  body { background: white !important; }
+  body * { visibility: hidden; }
+  #print-root, #print-root * { visibility: visible; }
+  #print-root {
+    display: block !important;
+    position: absolute; left: 0; top: 0; right: 0;
+    box-shadow: none !important;
+  }
+  #print-root .print-doc {
+    box-shadow: none !important;
+    width: 100% !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+  .page-break { break-after: page; page-break-after: always; }
+  .no-print { display: none !important; }
+}
+
+/* animations */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px);} to { opacity: 1; transform: translateY(0);} }
+@keyframes popIn { from { opacity: 0; transform: scale(.96) translateY(10px);} to { opacity: 1; transform: scale(1) translateY(0);} }
+@keyframes slideL { from { opacity:0; transform: translateX(40px);} to { opacity:1; transform: translateX(0);} }
+.anim-fadeUp { animation: fadeUp .45s cubic-bezier(.22,1,.36,1) both; }
+.anim-pop { animation: popIn .32s cubic-bezier(.22,1,.36,1) both; }
+.anim-slideL { animation: slideL .3s cubic-bezier(.22,1,.36,1) both; }
+
+.stagger > * { animation: fadeUp .5s cubic-bezier(.22,1,.36,1) both; }
+.stagger > *:nth-child(1){animation-delay:.02s} .stagger > *:nth-child(2){animation-delay:.07s}
+.stagger > *:nth-child(3){animation-delay:.12s} .stagger > *:nth-child(4){animation-delay:.17s}
+.stagger > *:nth-child(5){animation-delay:.22s} .stagger > *:nth-child(6){animation-delay:.27s}
+.stagger > *:nth-child(7){animation-delay:.32s} .stagger > *:nth-child(8){animation-delay:.37s}
+
+/* dotted bg */
+.dot-grid {
+  background-image: radial-gradient(circle, rgba(15,118,110,.14) 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+/* modal backdrop blur */
+.backdrop { background: rgba(4, 32, 30, 0.55); backdrop-filter: blur(8px); }
+
+/* inputs */
+.field-input {
+  width: 100%; border-radius: 10px; border: 1.5px solid #d7e3e1; background: #fff;
+  padding: 8px 11px; font-size: 13.5px; outline: none; transition: all .18s;
+}
+.field-input:focus { border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15,118,110,.14); }
+.field-label { font-size: 11.5px; font-weight: 700; color: #134e4a; letter-spacing: .01em; }
+.field-hint { font-size: 11px; color: #64748b; }
+
+/* thumbnail paper effect */
+.thumb-paper {
+  background: white;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.06), 0 6px 18px -8px rgba(0,0,0,.25);
+}

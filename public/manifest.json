@@ -1,0 +1,13 @@
+{
+  "name": "BioData & Resume Generator — Service Center",
+  "short_name": "BioData Gen",
+  "description": "7 bio-data & resume models, old CV re-mapping, OCR, PDF + Word export, print & WhatsApp share.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#eef2f1",
+  "theme_color": "#0f766e",
+  "lang": "en",
+  "icons": [
+    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Crect x='14' y='12' width='36' height='40' rx='3' fill='white'/%3E%3C/svg%3E", "sizes": "64x64", "type": "image/svg+xml" }
+  ]
+}
