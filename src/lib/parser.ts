@@ -253,7 +253,13 @@ function guessName(lines: string[], text: string): string {
     const words = t.split(/\s+/).filter(Boolean);
     if (words.length >= 2 && words.length <= 5 && /^[A-Za-z.\s()]+$/.test(t) && t.length >= 5 && t.length <= 45) return t.replace(/\s+/g, ' ').trim();
   }
-  const m = text.match(/(?:name)\s*[:\-]\s*([A-Za-z.\s]{4,45})/i);
+  const m = text
+    .split(/\r?\n/)
+    .map(l => l.trim())
+    .find(l =>
+      /^(?:full\s*)?name\s*[:\-]/i.test(l) &&
+      !/(strength|hobbi|declar|object|educat|father|mother|address|email|phone)/i.test(l)
+    )?.match(/[:\-]\s*([A-Za-z.\s]{4,45})/i) || null;
   return m ? m[1].trim() : '';
 }
 
@@ -318,6 +324,7 @@ export function remapTextToResume(raw: string): ParseResult {
   const pin = (text.match(PIN_RE) || [])[1] || '';
   const addrLines = lines.filter(l => /house|p\.?o|post|street|road|nagar|lane|village|district|kerala|karnataka|tamil|india|pin/i.test(l)).slice(0, 2).join(', ');
   set('address', addrLines, addrLines ? 'med' : 'missing', 'Address');
+  if (typeof data.address === 'string') { const cleanAddr = data.address.split(/(?:OBJECTIVE|EDUCATION|FATHER'?S\s+NAME|HOBBIES|DECLARATION|SKILLS)/i)[0].replace(/\s+/g, ' ').trim().slice(0, 180); if (cleanAddr) data.address = cleanAddr; }
   if (pin) data.pin = pin;
   const cityM = text.match(/(thrissur|kochi|ernakulam|kollam|trivandrum|thiruvananthapuram|kozhikode|calicut|kannur|palakkad|malappuram|kottayam|alappuzha|pathanamthitta|idukki|wayanad|kasaragod|bangalore|bengaluru|chennai|mumbai|delhi|dubai|sharjah|doha|riyadh|jeddah|muscat|kuwait|bahrain)/i);
   if (cityM) data.city = cityM[1];
@@ -330,7 +337,9 @@ export function remapTextToResume(raw: string): ParseResult {
   const nat = /indian/i.test(scanText) ? 'Indian' : '';
   if (nat) data.nationality = nat;
 
-  const obj = (secs.objective || secs.top || '').split('\n').slice(0, 6).join(' ').slice(0, 600);
+  const rawObj = (secs.objective || secs.top || '')
+    .split(/(?:EDUCATION|PERSONAL\s+PROFILE|FATHER'?S\s+NAME|HOBBIES|DECLARATION|SKILLS|\b\d{10}\b)/i)[0] || '';
+  const obj = rawObj.replace(/\s+/g, ' ').trim().slice(0, 260);
   set('objective', obj && obj.length > 30 ? obj : '', obj && obj.length > 30 ? 'med' : 'missing', 'Career Objective');
   if (data.objective) data.summary = data.objective as string;
 
